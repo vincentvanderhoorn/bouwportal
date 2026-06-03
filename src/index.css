@@ -4,7 +4,23 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-surface-muted text-ink font-sans antialiased;
+  }
+}
+
+@layer components {
+  /* Subtiel blueprint-raster voor de hero (CSS only) */
+  .hero-patroon {
+    background-image: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.05) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
   }
 }

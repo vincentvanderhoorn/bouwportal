@@ -8,7 +8,7 @@ interface ProductCardProps {
   onVoegToe: (product: Product, aantal: number) => void;
 }
 
-// Gedempte categorie-tint (achtergrond + tekst) per categorie.
+// Gedempte categorie-tint (achtergrond + tekst); gebruikt door homepage & detail.
 export const categorieTint: Record<Categorie, string> = {
   Cement: "bg-[#f0f0f2] text-[#515154]",
   Hout: "bg-[#fbf0e6] text-[#a85b1a]",
@@ -46,59 +46,64 @@ function ProductCard({ product, onVoegToe }: ProductCardProps) {
   };
 
   return (
-    <div className="flex w-full flex-col rounded-[18px] bg-white p-6 shadow-[0_4px_16px_rgba(0,0,0,0.06)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(0,0,0,0.12)]">
-      <span
-        className={`mb-4 self-start rounded-full px-3 py-1 text-xs font-medium ${
-          categorieTint[product.categorie]
-        }`}
-      >
-        {categorie(product.categorie)}
-      </span>
+    <article className="flex h-full w-full flex-col rounded-lg border border-border/70 bg-surface shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+      <div className="flex flex-1 flex-col p-5">
+        {/* Categorie-badge linksboven, primaire kleur */}
+        <span className="mb-3 inline-flex self-start rounded-md bg-primary-600 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-ink-invert">
+          {categorie(product.categorie)}
+        </span>
 
-      <h2 className="mb-1 text-[19px] font-semibold leading-tight tracking-tight text-ink">
-        <Link
-          to={`/product/${product.id}`}
-          className="text-ink no-underline hover:text-brand"
+        {/* Productnaam, max 2 regels */}
+        <h2 className="mb-1 text-[15px] font-semibold leading-snug tracking-tight text-ink">
+          <Link
+            to={`/product/${product.id}`}
+            className="line-clamp-2 min-h-[2.6em] text-ink no-underline transition-colors hover:text-primary-600"
+          >
+            {tekst(product.naam)}
+          </Link>
+        </h2>
+
+        {/* Merk */}
+        <p className="mb-4 text-[13px] text-ink-subtle">{product.merk}</p>
+
+        {/* Prijsblok onderaan uitgelijnd */}
+        <div className="mt-auto">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[26px] font-bold leading-none tracking-tight text-ink">
+              {formatEuro(product.prijs)}
+            </span>
+            <span className="text-xs font-medium text-ink-subtle">
+              {t("kaart.exclbtw")}
+            </span>
+          </div>
+          <p className="mt-1 text-[13px] text-ink-muted">
+            {t("kaart.per")} {eenheid(product.eenheid)}
+          </p>
+
+          {/* Voorraadindicator */}
+          <div
+            className={`mt-3 flex items-center gap-2 text-[13px] font-medium ${status.kleur}`}
+          >
+            <span className="h-2 w-2 rounded-full bg-current" />
+            {t(`voorraad.${status.code}`)}
+          </div>
+        </div>
+      </div>
+
+      {/* Vol-breedte toevoeg-knop */}
+      <div className="p-5 pt-0">
+        <button
+          type="button"
+          disabled={uitverkocht}
+          onClick={handleToevoegen}
+          className={`inline-flex h-11 w-full items-center justify-center rounded-lg text-[15px] font-semibold text-ink-invert transition active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-subtle ${
+            toegevoegd ? "bg-success" : "bg-primary-600 hover:bg-primary-700"
+          }`}
         >
-          {tekst(product.naam)}
-        </Link>
-      </h2>
-      <p className="mb-2.5 text-[15px] tracking-tight text-ink-muted">
-        {product.merk}
-      </p>
-      <p className="mb-[18px] text-sm leading-snug tracking-tight text-ink-muted">
-        {tekst(product.beschrijving)}
-      </p>
-
-      <div className="text-2xl font-semibold tracking-tight text-ink">
-        {formatEuro(product.prijs)}
-        <span className="text-[15px] font-normal text-ink-muted">
-          {" "}
-          / {eenheid(product.eenheid)}
-        </span>
-        <span className="mt-0.5 block text-xs text-ink-subtle">
-          {t("kaart.exclbtw")}
-        </span>
+          {toegevoegd ? t("knop.toegevoegd") : t("knop.voegtoe")}
+        </button>
       </div>
-
-      <div
-        className={`my-[18px] flex items-center gap-2 text-sm font-medium tracking-tight ${status.kleur}`}
-      >
-        <span className="h-2.5 w-2.5 rounded-full bg-current" />
-        {t(`voorraad.${status.code}`)}
-      </div>
-
-      <button
-        type="button"
-        disabled={uitverkocht}
-        onClick={handleToevoegen}
-        className={`mt-auto inline-flex min-h-[44px] items-center justify-center rounded-full px-6 text-base text-white transition active:scale-95 disabled:cursor-not-allowed disabled:bg-[#e8e8ed] disabled:text-[#aeaeb2] ${
-          toegevoegd ? "bg-success" : "bg-primary-600 hover:bg-primary-700"
-        }`}
-      >
-        {toegevoegd ? t("knop.toegevoegd") : t("knop.voegtoe")}
-      </button>
-    </div>
+    </article>
   );
 }
 

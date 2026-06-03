@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { Product } from "./data/producten";
 import { WinkelwagenItem } from "./types";
 import Navigatiebalk from "./components/Navigatiebalk";
+import Footer from "./components/Footer";
 import HomePage from "./pages/HomePage";
 import ProductenPagina from "./pages/ProductenPagina";
 import ProductDetailPagina from "./pages/ProductDetailPagina";
@@ -57,10 +58,11 @@ function App() {
   );
 
   return (
-    <div className="min-h-screen bg-surface-muted font-sans text-ink">
+    <div className="flex min-h-screen flex-col bg-surface-muted font-sans text-ink">
       <Navigatiebalk aantalArtikelen={aantalArtikelen} />
 
-      <Routes>
+      <main className="flex-1">
+        <Routes>
         <Route path="/" element={<HomePage onVoegToe={voegToe} />} />
         <Route
           path="/producten"
@@ -83,7 +85,10 @@ function App() {
         />
         <Route path="/bestellingen" element={<BestellingenPagina />} />
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+        </Routes>
+      </main>
+
+      <Footer />
     </div>
   );
 }
