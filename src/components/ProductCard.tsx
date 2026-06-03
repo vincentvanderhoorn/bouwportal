@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Product } from "../data/producten";
 import { useTaal } from "../i18n/LanguageContext";
 import "./ProductCard.css";
@@ -49,7 +50,11 @@ function ProductCard({ product, onVoegToe }: ProductCardProps) {
         {categorie(product.categorie)}
       </span>
 
-      <h2 className="product-card__naam">{tekst(product.naam)}</h2>
+      <h2 className="product-card__naam">
+        <Link to={`/product/${product.id}`} className="product-card__naam-link">
+          {tekst(product.naam)}
+        </Link>
+      </h2>
       <p className="product-card__merk">{product.merk}</p>
       <p className="product-card__beschrijving">{tekst(product.beschrijving)}</p>
 

@@ -15,6 +15,8 @@ interface BestelformulierProps {
   winkelwagen: WinkelwagenItem[];
   onTerug: () => void;
   onBestellingGeplaatst: () => void;
+  toonOverzicht?: boolean;
+  toonTerug?: boolean;
 }
 
 interface Velden {
@@ -70,6 +72,8 @@ function Bestelformulier({
   winkelwagen,
   onTerug,
   onBestellingGeplaatst,
+  toonOverzicht = true,
+  toonTerug = true,
 }: BestelformulierProps) {
   const { t, tekst, formatEuro } = useTaal();
 
@@ -246,13 +250,20 @@ function Bestelformulier({
 
   return (
     <div className="bestelling">
-      <button type="button" className="bestelling__terug" onClick={onTerug}>
-        {t("best.terug")}
-      </button>
+      {toonTerug && (
+        <button type="button" className="bestelling__terug" onClick={onTerug}>
+          {t("best.terug")}
+        </button>
+      )}
 
       <h1 className="bestelling__titel">{t("best.titel")}</h1>
 
-      <div className="bestelling__layout">
+      <div
+        className={
+          "bestelling__layout" +
+          (toonOverzicht ? "" : " bestelling__layout--smal")
+        }
+      >
         <form className="bestelling__formulier" onSubmit={verstuur} noValidate>
           <fieldset className="bestelling__groep">
             <legend>{t("best.bedrijfsgegevens")}</legend>
@@ -432,6 +443,7 @@ function Bestelformulier({
           </button>
         </form>
 
+        {toonOverzicht && (
         <aside className="bestelling__overzicht">
           <h2>{t("best.overzicht")}</h2>
           {winkelwagen.length === 0 ? (
@@ -471,6 +483,7 @@ function Bestelformulier({
             </>
           )}
         </aside>
+        )}
       </div>
     </div>
   );

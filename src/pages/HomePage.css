@@ -1,0 +1,128 @@
+/* Hero */
+.hero {
+  background: radial-gradient(
+      120% 120% at 50% 0%,
+      #2b2b30 0%,
+      #1d1d1f 55%,
+      #131315 100%
+    );
+  color: #ffffff;
+  padding: 112px 24px 120px;
+}
+
+.hero__inhoud {
+  max-width: 820px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.hero__titel {
+  margin: 0 0 20px;
+  font-size: 60px;
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.hero__subtitel {
+  max-width: 640px;
+  margin: 0 auto 32px;
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #c7c7cc;
+}
+
+.hero__knop {
+  font-size: 18px;
+  padding: 14px 32px;
+}
+
+/* USP-balk */
+.usp-balk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 18px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+}
+
+.usp-balk__scheiding {
+  color: #c7c7cc;
+}
+
+/* Categorie-overzicht */
+.categorie-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .categorie-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .categorie-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.categorie-kaart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 16px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.categorie-kaart:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+}
+
+.categorie-kaart__icoon {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.categorie-kaart__naam {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+}
+
+/* Productgrid (gedeeld met de productenpagina) */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 72px 24px 80px;
+  }
+  .hero__titel {
+    font-size: 38px;
+  }
+  .hero__subtitel {
+    font-size: 18px;
+  }
+}

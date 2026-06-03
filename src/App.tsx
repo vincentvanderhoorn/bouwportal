@@ -1,17 +1,18 @@
 import React, { useState } from "react";
-import { producten, Product } from "./data/producten";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { Product } from "./data/producten";
 import { WinkelwagenItem } from "./types";
-import { useTaal } from "./i18n/LanguageContext";
-import ProductLijst from "./components/ProductLijst";
-import WinkelwagenPanel from "./components/WinkelwagenPanel";
-import Bestelformulier from "./components/Bestelformulier";
-import LanguageSwitcher from "./components/LanguageSwitcher";
+import Navigatiebalk from "./components/Navigatiebalk";
+import HomePage from "./pages/HomePage";
+import ProductenPagina from "./pages/ProductenPagina";
+import ProductDetailPagina from "./pages/ProductDetailPagina";
+import WinkelwagenPagina from "./pages/WinkelwagenPagina";
+import BestellingenPagina from "./pages/BestellingenPagina";
 import "./App.css";
 
 function App() {
-  const { t } = useTaal();
+  // De winkelwagen-state leeft op root-niveau en wordt als props doorgegeven.
   const [winkelwagen, setWinkelwagen] = useState<WinkelwagenItem[]>([]);
-  const [bestellen, setBestellen] = useState(false);
 
   // Voegt een product toe; zit het er al in, dan verhoogt het aantal.
   const voegToe = (product: Product, aantal: number) => {
@@ -51,7 +52,6 @@ function App() {
   // Maakt de winkelwagen leeg (na het plaatsen van een bestelling).
   const maakLeeg = () => setWinkelwagen([]);
 
-  // Aantal artikelen voor de teller in de header.
   const aantalArtikelen = winkelwagen.reduce(
     (som, item) => som + item.aantal,
     0
@@ -59,47 +59,32 @@ function App() {
 
   return (
     <div className="App">
-      <header className="app-header">
-        <div>
-          <h1>Bouwportal</h1>
-          <p>{t("header.subtitel", { n: producten.length })}</p>
-        </div>
-        <div className="app-header__rechts">
-          <LanguageSwitcher />
-          <div className="app-header__mandje">
-            🛒 {t("header.artikelen", { n: aantalArtikelen })}
-          </div>
-        </div>
-      </header>
+      <Navigatiebalk aantalArtikelen={aantalArtikelen} />
 
-      {bestellen ? (
-        <Bestelformulier
-          winkelwagen={winkelwagen}
-          onTerug={() => setBestellen(false)}
-          onBestellingGeplaatst={maakLeeg}
+      <Routes>
+        <Route path="/" element={<HomePage onVoegToe={voegToe} />} />
+        <Route
+          path="/producten"
+          element={<ProductenPagina onVoegToe={voegToe} />}
         />
-      ) : (
-        <>
-          <section className="app-hero">
-            <h2 className="app-hero__titel">{t("hero.titel")}</h2>
-            <p className="app-hero__subtitel">{t("hero.subtitel")}</p>
-          </section>
-
-          <div className="app-layout">
-            <main className="app-layout__producten">
-              <ProductLijst onVoegToe={voegToe} />
-            </main>
-            <aside className="app-layout__winkelwagen">
-              <WinkelwagenPanel
-                winkelwagen={winkelwagen}
-                onVerwijder={verwijder}
-                onUpdateAantal={updateAantal}
-                onNaarBestelling={() => setBestellen(true)}
-              />
-            </aside>
-          </div>
-        </>
-      )}
+        <Route
+          path="/product/:id"
+          element={<ProductDetailPagina onVoegToe={voegToe} />}
+        />
+        <Route
+          path="/winkelwagen"
+          element={
+            <WinkelwagenPagina
+              winkelwagen={winkelwagen}
+              onVerwijder={verwijder}
+              onUpdateAantal={updateAantal}
+              onBestellingGeplaatst={maakLeeg}
+            />
+          }
+        />
+        <Route path="/bestellingen" element={<BestellingenPagina />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </div>
   );
 }

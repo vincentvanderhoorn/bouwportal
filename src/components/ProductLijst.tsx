@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { producten, Categorie, Product } from "../data/producten";
 import { useTaal } from "../i18n/LanguageContext";
 import ProductCard from "./ProductCard";
@@ -23,9 +24,26 @@ interface ProductLijstProps {
 function ProductLijst({ onVoegToe }: ProductLijstProps) {
   const { t, tekst, categorie } = useTaal();
   const [zoekterm, setZoekterm] = useState("");
-  const [actieveCategorie, setActieveCategorie] =
-    useState<CategorieFilter>("Alle");
   const [sortering, setSortering] = useState<Sortering>("geen");
+
+  // De actieve categorie staat in de URL (?categorie=Hout), zodat hij vanuit
+  // links (bijv. de homepage) gezet kan worden en deelbaar is.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const paramCategorie = searchParams.get("categorie");
+  const actieveCategorie: CategorieFilter =
+    paramCategorie && (categorieFilters as string[]).includes(paramCategorie)
+      ? (paramCategorie as CategorieFilter)
+      : "Alle";
+
+  const kiesCategorie = (filter: CategorieFilter) => {
+    const nieuw = new URLSearchParams(searchParams);
+    if (filter === "Alle") {
+      nieuw.delete("categorie");
+    } else {
+      nieuw.set("categorie", filter);
+    }
+    setSearchParams(nieuw);
+  };
 
   const gefilterd = useMemo(() => {
     const term = zoekterm.trim().toLowerCase();
@@ -71,7 +89,7 @@ function ProductLijst({ onVoegToe }: ProductLijstProps) {
                 "filter-knop" +
                 (actieveCategorie === filter ? " filter-knop--actief" : "")
               }
-              onClick={() => setActieveCategorie(filter)}
+              onClick={() => kiesCategorie(filter)}
             >
               {filter === "Alle" ? t("filter.alle") : categorie(filter)}
             </button>

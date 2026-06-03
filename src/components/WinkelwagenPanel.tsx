@@ -9,7 +9,7 @@ interface WinkelwagenPanelProps {
   winkelwagen: WinkelwagenItem[];
   onVerwijder: (productId: number) => void;
   onUpdateAantal: (productId: number, nieuwAantal: number) => void;
-  onNaarBestelling: () => void;
+  onNaarBestelling?: () => void;
 }
 
 function WinkelwagenPanel({
@@ -116,13 +116,15 @@ function WinkelwagenPanel({
             </div>
           </div>
 
-          <button
-            type="button"
-            className="winkelwagen__bestellen"
-            onClick={onNaarBestelling}
-          >
-            {t("wagen.bestellen")}
-          </button>
+          {onNaarBestelling && (
+            <button
+              type="button"
+              className="winkelwagen__bestellen"
+              onClick={onNaarBestelling}
+            >
+              {t("wagen.bestellen")}
+            </button>
+          )}
         </>
       )}
     </div>
