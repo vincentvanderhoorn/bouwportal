@@ -1,0 +1,22 @@
+.taal-kiezer {
+  padding: 7px 14px;
+  border: 1px solid #d2d2d7;
+  border-radius: 980px;
+  background: #ffffff;
+  color: #1d1d1f;
+  font-size: 14px;
+  font-family: inherit;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.taal-kiezer:hover {
+  border-color: #86868b;
+}
+
+.taal-kiezer:focus {
+  outline: none;
+  border-color: #0071e3;
+  box-shadow: 0 0 0 4px rgba(0, 125, 250, 0.25);
+}

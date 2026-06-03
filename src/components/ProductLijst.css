@@ -1,0 +1,113 @@
+.product-lijst {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px 0 0;
+  color: #1d1d1f;
+  font-family: "SF Pro Text", "SF Pro Display", -apple-system,
+    BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.product-lijst__bedieningen {
+  position: sticky;
+  top: var(--header-hoogte);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 16px 0;
+  background: #f5f5f7;
+}
+
+/* Zoekbalk */
+.product-lijst__zoekbalk {
+  flex: 1 1 240px;
+  min-width: 200px;
+  padding: 12px 18px;
+  border: 1px solid #d2d2d7;
+  border-radius: 980px;
+  font-size: 17px;
+  font-family: inherit;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-lijst__zoekbalk::placeholder {
+  color: #86868b;
+}
+
+.product-lijst__zoekbalk:focus {
+  border-color: #0071e3;
+  box-shadow: 0 0 0 4px rgba(0, 125, 250, 0.25);
+}
+
+/* Categorie-filters */
+.product-lijst__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-knop {
+  padding: 9px 16px;
+  border: 1px solid #d2d2d7;
+  border-radius: 980px;
+  background: #ffffff;
+  color: #1d1d1f;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-knop:hover {
+  border-color: #86868b;
+}
+
+.filter-knop--actief {
+  background: #1d1d1f;
+  border-color: #1d1d1f;
+  color: #ffffff;
+}
+
+/* Sortering */
+.product-lijst__sortering {
+  padding: 11px 16px;
+  border: 1px solid #d2d2d7;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 15px;
+  font-family: inherit;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+  cursor: pointer;
+}
+
+/* Telling */
+.product-lijst__telling {
+  margin: 20px 0;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  color: #6e6e73;
+}
+
+/* Grid */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px;
+}
+
+/* Lege staat */
+.product-lijst__leeg {
+  padding: 64px 0;
+  text-align: center;
+  color: #6e6e73;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
