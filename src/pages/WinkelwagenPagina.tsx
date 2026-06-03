@@ -4,8 +4,6 @@ import { WinkelwagenItem } from "../types";
 import { useTaal } from "../i18n/LanguageContext";
 import WinkelwagenPanel from "../components/WinkelwagenPanel";
 import Bestelformulier from "../components/Bestelformulier";
-import "./pages.css";
-import "./WinkelwagenPagina.css";
 
 interface WinkelwagenPaginaProps {
   winkelwagen: WinkelwagenItem[];
@@ -24,35 +22,38 @@ function WinkelwagenPagina({
   const navigate = useNavigate();
 
   return (
-    <section className="pagina">
-      <h1 className="pagina__titel">{t("winkelwagen.titel")}</h1>
+    <section className="mx-auto max-w-[1280px] px-6 pt-10 pb-16">
+      <h1 className="mb-6 font-display text-[40px] font-semibold leading-[1.05] tracking-tight text-ink max-[640px]:text-3xl">
+        {t("winkelwagen.titel")}
+      </h1>
 
       {winkelwagen.length === 0 ? (
-        <div className="lege-staat">
-          <span className="lege-staat__icoon">🛒</span>
-          <h2>{t("wagen.leeg")}</h2>
-          <Link to="/producten" className="knop-pil">
+        <div className="flex flex-col items-center gap-2.5 py-16 text-center">
+          <span className="text-5xl">🛒</span>
+          <h2 className="text-[22px] font-semibold tracking-tight text-ink">
+            {t("wagen.leeg")}
+          </h2>
+          <Link
+            to="/producten"
+            className="mt-3 inline-block min-h-[44px] rounded-full bg-primary-600 px-[26px] py-3 text-[17px] text-white no-underline transition hover:bg-primary-700"
+          >
             {t("home.banner.knop")}
           </Link>
         </div>
       ) : (
-        <div className="winkelwagen-pagina">
-          <div className="winkelwagen-pagina__wagen">
-            <WinkelwagenPanel
-              winkelwagen={winkelwagen}
-              onVerwijder={onVerwijder}
-              onUpdateAantal={onUpdateAantal}
-            />
-          </div>
-          <div className="winkelwagen-pagina__formulier">
-            <Bestelformulier
-              winkelwagen={winkelwagen}
-              onTerug={() => navigate("/producten")}
-              onBestellingGeplaatst={onBestellingGeplaatst}
-              toonOverzicht={false}
-              toonTerug={false}
-            />
-          </div>
+        <div className="grid grid-cols-[360px_1fr] items-start gap-8 max-[860px]:grid-cols-1">
+          <WinkelwagenPanel
+            winkelwagen={winkelwagen}
+            onVerwijder={onVerwijder}
+            onUpdateAantal={onUpdateAantal}
+          />
+          <Bestelformulier
+            winkelwagen={winkelwagen}
+            onTerug={() => navigate("/producten")}
+            onBestellingGeplaatst={onBestellingGeplaatst}
+            toonOverzicht={false}
+            toonTerug={false}
+          />
         </div>
       )}
     </section>

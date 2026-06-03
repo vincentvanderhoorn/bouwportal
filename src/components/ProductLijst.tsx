@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import { producten, Categorie, Product } from "../data/producten";
 import { useTaal } from "../i18n/LanguageContext";
 import ProductCard from "./ProductCard";
-import "./ProductLijst.css";
 
 type CategorieFilter = "Alle" | Categorie;
 type Sortering = "geen" | "prijs-oplopend" | "prijs-aflopend";
@@ -70,34 +69,38 @@ function ProductLijst({ onVoegToe }: ProductLijstProps) {
   }, [zoekterm, actieveCategorie, sortering, tekst]);
 
   return (
-    <div className="product-lijst">
-      <div className="product-lijst__bedieningen">
+    <div>
+      <div className="sticky top-16 z-[5] flex flex-wrap items-center gap-3 bg-surface-muted py-4">
         <input
           type="search"
-          className="product-lijst__zoekbalk"
+          className="min-w-[200px] flex-1 rounded-full border border-border bg-white px-[18px] py-3 text-[17px] tracking-tight text-ink outline-none transition placeholder:text-ink-subtle focus:border-primary-600 focus:ring-4 focus:ring-primary-600/25"
           placeholder={t("lijst.zoeken")}
           value={zoekterm}
           onChange={(e) => setZoekterm(e.target.value)}
         />
 
-        <div className="product-lijst__filters">
-          {categorieFilters.map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              className={
-                "filter-knop" +
-                (actieveCategorie === filter ? " filter-knop--actief" : "")
-              }
-              onClick={() => kiesCategorie(filter)}
-            >
-              {filter === "Alle" ? t("filter.alle") : categorie(filter)}
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-2">
+          {categorieFilters.map((filter) => {
+            const actief = actieveCategorie === filter;
+            return (
+              <button
+                key={filter}
+                type="button"
+                onClick={() => kiesCategorie(filter)}
+                className={`rounded-full border px-4 py-2 text-sm tracking-tight transition ${
+                  actief
+                    ? "border-ink bg-ink text-white"
+                    : "border-border bg-white text-ink hover:border-border-strong"
+                }`}
+              >
+                {filter === "Alle" ? t("filter.alle") : categorie(filter)}
+              </button>
+            );
+          })}
         </div>
 
         <select
-          className="product-lijst__sortering"
+          className="cursor-pointer rounded-xl border border-border bg-white px-4 py-[11px] text-[15px] tracking-tight text-ink outline-none"
           value={sortering}
           onChange={(e) => setSortering(e.target.value as Sortering)}
         >
@@ -107,14 +110,14 @@ function ProductLijst({ onVoegToe }: ProductLijstProps) {
         </select>
       </div>
 
-      <p className="product-lijst__telling">
+      <p className="my-5 text-sm tracking-tight text-ink-muted">
         {gefilterd.length === 1
           ? t("lijst.gevonden_een")
           : t("lijst.gevonden_meer", { n: gefilterd.length })}
       </p>
 
       {gefilterd.length > 0 ? (
-        <div className="product-grid">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-7">
           {gefilterd.map((product) => (
             <ProductCard
               key={product.id}
@@ -124,7 +127,9 @@ function ProductLijst({ onVoegToe }: ProductLijstProps) {
           ))}
         </div>
       ) : (
-        <p className="product-lijst__leeg">{t("lijst.leeg")}</p>
+        <p className="py-16 text-center text-[17px] tracking-tight text-ink-muted">
+          {t("lijst.leeg")}
+        </p>
       )}
     </div>
   );

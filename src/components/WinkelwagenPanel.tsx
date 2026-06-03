@@ -1,7 +1,6 @@
 import React from "react";
 import { WinkelwagenItem } from "../types";
 import { useTaal } from "../i18n/LanguageContext";
-import "./WinkelwagenPanel.css";
 
 const BTW_TARIEF = 0.21;
 
@@ -11,6 +10,9 @@ interface WinkelwagenPanelProps {
   onUpdateAantal: (productId: number, nieuwAantal: number) => void;
   onNaarBestelling?: () => void;
 }
+
+const aantalKnop =
+  "flex h-[30px] w-[30px] items-center justify-center rounded-full border border-border bg-white text-[17px] leading-none text-ink transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-35";
 
 function WinkelwagenPanel({
   winkelwagen,
@@ -28,89 +30,90 @@ function WinkelwagenPanel({
   const totaalInclBtw = totaalExclBtw + btwBedrag;
 
   return (
-    <div className="winkelwagen">
-      <h2 className="winkelwagen__titel">{t("wagen.titel")}</h2>
+    <div className="sticky top-20 rounded-[18px] bg-white p-7 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+      <h2 className="mb-5 text-2xl font-semibold tracking-tight text-ink">
+        {t("wagen.titel")}
+      </h2>
 
       {winkelwagen.length === 0 ? (
-        <div className="winkelwagen__leeg">
-          <span className="winkelwagen__leeg-icoon">🛒</span>
-          <p>{t("wagen.leeg")}</p>
-          <span className="winkelwagen__leeg-hint">{t("wagen.leeghint")}</span>
+        <div className="flex flex-col items-center gap-1.5 px-2 py-8 text-center text-sm text-ink-muted">
+          <span className="text-4xl">🛒</span>
+          <p className="text-base font-medium text-ink">{t("wagen.leeg")}</p>
+          <span className="text-[13px] text-ink-subtle">{t("wagen.leeghint")}</span>
         </div>
       ) : (
         <>
-          <ul className="winkelwagen__lijst">
+          <ul className="mb-5 list-none p-0">
             {winkelwagen.map(({ product, aantal }) => {
               const opMinimum = aantal <= product.minimumAfname;
               return (
-                <li key={product.id} className="winkelwagen__item">
-                  <div className="winkelwagen__info">
-                    <span className="winkelwagen__naam">
+                <li
+                  key={product.id}
+                  className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2.5 border-b border-border py-4"
+                >
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[15px] font-medium tracking-tight text-ink">
                       {tekst(product.naam)}
                     </span>
-                    <span className="winkelwagen__prijs">
+                    <span className="text-[13px] text-ink-muted">
                       {formatEuro(product.prijs)} / {eenheid(product.eenheid)}
                     </span>
                   </div>
 
-                  <div className="winkelwagen__aantal">
+                  <button
+                    type="button"
+                    aria-label={t("aria.verwijder")}
+                    onClick={() => onVerwijder(product.id)}
+                    className="col-start-2 row-start-1 justify-self-end rounded-full text-xl leading-none text-ink-subtle transition hover:text-error-text"
+                  >
+                    ×
+                  </button>
+
+                  <div className="col-start-1 row-start-2 flex items-center gap-2.5">
                     <button
                       type="button"
-                      className="aantal-knop"
+                      className={aantalKnop}
                       aria-label={t("aria.minder")}
                       disabled={opMinimum}
                       onClick={() =>
-                        onUpdateAantal(
-                          product.id,
-                          aantal - product.minimumAfname
-                        )
+                        onUpdateAantal(product.id, aantal - product.minimumAfname)
                       }
                     >
                       −
                     </button>
-                    <span className="aantal-waarde">{aantal}</span>
+                    <span className="min-w-[28px] text-center text-[15px] font-medium text-ink">
+                      {aantal}
+                    </span>
                     <button
                       type="button"
-                      className="aantal-knop"
+                      className={aantalKnop}
                       aria-label={t("aria.meer")}
                       onClick={() =>
-                        onUpdateAantal(
-                          product.id,
-                          aantal + product.minimumAfname
-                        )
+                        onUpdateAantal(product.id, aantal + product.minimumAfname)
                       }
                     >
                       +
                     </button>
                   </div>
 
-                  <div className="winkelwagen__regel-totaal">
+                  <div className="col-start-2 row-start-2 justify-self-end text-[15px] font-medium text-ink">
                     {formatEuro(product.prijs * aantal)}
                   </div>
-
-                  <button
-                    type="button"
-                    className="winkelwagen__verwijder"
-                    aria-label={t("aria.verwijder")}
-                    onClick={() => onVerwijder(product.id)}
-                  >
-                    ×
-                  </button>
                 </li>
               );
             })}
           </ul>
 
-          <div className="winkelwagen__totalen">
-            <div className="totaal-regel">
+          <div className="pt-4">
+            <div className="mb-2 flex justify-between text-[15px] tracking-tight text-ink-muted">
               <span>{t("totaal.subtotaal")}</span>
               <span>{formatEuro(totaalExclBtw)}</span>
             </div>
-            <div className="totaal-regel">
+            <div className="mb-2 flex justify-between text-[15px] tracking-tight text-ink-muted">
               <span>{t("totaal.btw")}</span>
               <span>{formatEuro(btwBedrag)}</span>
             </div>
-            <div className="totaal-regel totaal-regel--eind">
+            <div className="mt-3 flex justify-between border-t border-border pt-4 text-[21px] font-semibold text-ink">
               <span>{t("totaal.totaal")}</span>
               <span>{formatEuro(totaalInclBtw)}</span>
             </div>
@@ -119,8 +122,8 @@ function WinkelwagenPanel({
           {onNaarBestelling && (
             <button
               type="button"
-              className="winkelwagen__bestellen"
               onClick={onNaarBestelling}
+              className="mt-5 min-h-[44px] w-full rounded-full bg-primary-600 py-3 text-[17px] text-white transition hover:bg-primary-700"
             >
               {t("wagen.bestellen")}
             </button>

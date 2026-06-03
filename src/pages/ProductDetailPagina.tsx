@@ -2,21 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { producten, Product } from "../data/producten";
 import { useTaal } from "../i18n/LanguageContext";
-import "./pages.css";
-import "./ProductDetailPagina.css";
+import { categorieTint, voorraadStatus } from "../components/ProductCard";
 
 interface ProductDetailPaginaProps {
   onVoegToe: (product: Product, aantal: number) => void;
 }
 
-function voorraadStatus(voorraad: number): {
-  code: "op" | "beperkt" | "uit";
-  className: string;
-} {
-  if (voorraad <= 0) return { code: "uit", className: "voorraad--uitverkocht" };
-  if (voorraad < 50) return { code: "beperkt", className: "voorraad--beperkt" };
-  return { code: "op", className: "voorraad--op-voorraad" };
-}
+const aantalKnop =
+  "flex h-[30px] w-[30px] items-center justify-center rounded-full border border-border bg-white text-[17px] leading-none text-ink transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-35";
 
 function ProductDetailPagina({ onVoegToe }: ProductDetailPaginaProps) {
   const { t, tekst, formatEuro, categorie, eenheid } = useTaal();
@@ -32,11 +25,16 @@ function ProductDetailPagina({ onVoegToe }: ProductDetailPaginaProps) {
 
   if (!product) {
     return (
-      <section className="pagina">
-        <div className="lege-staat">
-          <span className="lege-staat__icoon">🔍</span>
-          <h2>{t("detail.nietgevonden")}</h2>
-          <Link to="/producten" className="knop-pil">
+      <section className="mx-auto max-w-[1280px] px-6 pt-10 pb-16">
+        <div className="flex flex-col items-center gap-2.5 py-16 text-center">
+          <span className="text-5xl">🔍</span>
+          <h2 className="text-[22px] font-semibold tracking-tight text-ink">
+            {t("detail.nietgevonden")}
+          </h2>
+          <Link
+            to="/producten"
+            className="mt-3 inline-block min-h-[44px] rounded-full bg-primary-600 px-[26px] py-3 text-[17px] text-white no-underline transition hover:bg-primary-700"
+          >
             {t("home.banner.knop")}
           </Link>
         </div>
@@ -56,66 +54,88 @@ function ProductDetailPagina({ onVoegToe }: ProductDetailPaginaProps) {
   };
 
   return (
-    <section className="pagina">
-      <Link to="/producten" className="detail__terug">
+    <section className="mx-auto max-w-[1280px] px-6 pt-10 pb-16">
+      <Link
+        to="/producten"
+        className="mb-6 inline-block text-[17px] tracking-tight text-[#0066cc] no-underline hover:underline"
+      >
         {t("best.terug")}
       </Link>
 
-      <div className="detail">
+      <div className="grid grid-cols-2 items-start gap-10 max-[760px]:grid-cols-1 max-[760px]:gap-6">
         <div
-          className={`detail__media categorie--${product.categorie.toLowerCase()}`}
+          className={`flex min-h-[320px] items-center justify-center rounded-[18px] ${
+            categorieTint[product.categorie]
+          }`}
         >
-          <span className="detail__media-label">
+          <span className="text-[28px] font-semibold tracking-tight">
             {categorie(product.categorie)}
           </span>
         </div>
 
-        <div className="detail__info">
+        <div className="flex flex-col">
           <span
-            className={`product-card__badge categorie--${product.categorie.toLowerCase()}`}
+            className={`mb-4 self-start rounded-full px-3 py-1 text-xs font-medium ${
+              categorieTint[product.categorie]
+            }`}
           >
             {categorie(product.categorie)}
           </span>
 
-          <h1 className="detail__naam">{tekst(product.naam)}</h1>
-          <p className="detail__merk">{product.merk}</p>
-          <p className="detail__beschrijving">{tekst(product.beschrijving)}</p>
+          <h1 className="mb-1.5 font-display text-[34px] font-semibold leading-tight tracking-tight text-ink">
+            {tekst(product.naam)}
+          </h1>
+          <p className="mb-5 text-[17px] text-ink-muted">{product.merk}</p>
+          <p className="mb-6 text-[17px] leading-relaxed tracking-tight text-ink">
+            {tekst(product.beschrijving)}
+          </p>
 
-          <div className="detail__prijs">
+          <div className="text-[30px] font-semibold tracking-tight text-ink">
             {formatEuro(product.prijs)}
-            <span className="detail__eenheid"> / {eenheid(product.eenheid)}</span>
-            <span className="detail__btw">{t("kaart.exclbtw")}</span>
+            <span className="text-[17px] font-normal text-ink-muted">
+              {" "}
+              / {eenheid(product.eenheid)}
+            </span>
+            <span className="mt-0.5 block text-[13px] text-ink-subtle">
+              {t("kaart.exclbtw")}
+            </span>
           </div>
 
-          <div className={`detail__voorraad ${status.className}`}>
-            <span className="voorraad__stip" />
+          <div
+            className={`mb-1 mt-5 flex items-center gap-2 text-[15px] font-medium tracking-tight ${status.kleur}`}
+          >
+            <span className="h-2.5 w-2.5 rounded-full bg-current" />
             {t(`voorraad.${status.code}`)} · {t("detail.voorraad")}:{" "}
             {product.voorraad}
           </div>
 
-          <p className="detail__minafname">
+          <p className="mb-6 text-sm text-ink-muted">
             {t("detail.minafname")}: {product.minimumAfname}{" "}
             {eenheid(product.eenheid)}
           </p>
 
           {!uitverkocht && (
-            <div className="detail__bestellen">
-              <div className="detail__aantal">
-                <span className="detail__aantal-label">{t("detail.aantal")}</span>
-                <div className="detail__stepper">
+            <div className="flex flex-wrap items-end gap-5">
+              <div className="flex flex-col gap-2">
+                <span className="text-[13px] text-ink-muted">
+                  {t("detail.aantal")}
+                </span>
+                <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    className="aantal-knop"
+                    className={aantalKnop}
                     aria-label={t("aria.minder")}
                     disabled={aantal <= stap}
                     onClick={() => setAantal((a) => Math.max(stap, a - stap))}
                   >
                     −
                   </button>
-                  <span className="aantal-waarde">{aantal}</span>
+                  <span className="min-w-[28px] text-center text-[15px] font-medium text-ink">
+                    {aantal}
+                  </span>
                   <button
                     type="button"
-                    className="aantal-knop"
+                    className={aantalKnop}
                     aria-label={t("aria.meer")}
                     onClick={() => setAantal((a) => a + stap)}
                   >
@@ -126,10 +146,10 @@ function ProductDetailPagina({ onVoegToe }: ProductDetailPaginaProps) {
 
               <button
                 type="button"
-                className={`product-card__toevoegen${
-                  toegevoegd ? " product-card__toevoegen--toegevoegd" : ""
-                }`}
                 onClick={handleToevoegen}
+                className={`inline-flex min-h-[44px] items-center justify-center rounded-full px-[26px] text-[17px] text-white transition active:scale-95 ${
+                  toegevoegd ? "bg-success" : "bg-primary-600 hover:bg-primary-700"
+                }`}
               >
                 {toegevoegd ? t("knop.toegevoegd") : t("knop.voegtoe")}
               </button>

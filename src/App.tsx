@@ -8,7 +8,6 @@ import ProductenPagina from "./pages/ProductenPagina";
 import ProductDetailPagina from "./pages/ProductDetailPagina";
 import WinkelwagenPagina from "./pages/WinkelwagenPagina";
 import BestellingenPagina from "./pages/BestellingenPagina";
-import "./App.css";
 
 function App() {
   // De winkelwagen-state leeft op root-niveau en wordt als props doorgegeven.
@@ -58,7 +57,7 @@ function App() {
   );
 
   return (
-    <div className="App">
+    <div className="min-h-screen bg-surface-muted font-sans text-ink">
       <Navigatiebalk aantalArtikelen={aantalArtikelen} />
 
       <Routes>

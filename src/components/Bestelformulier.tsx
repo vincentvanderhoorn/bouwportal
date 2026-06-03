@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { WinkelwagenItem } from "../types";
 import { useTaal } from "../i18n/LanguageContext";
-import "./Bestelformulier.css";
 
 const BTW_TARIEF = 0.21;
 
@@ -47,6 +46,18 @@ const legeVelden: Velden = {
   opmerkingen: "",
 };
 
+const labelCls = "flex flex-col gap-2 text-xs tracking-tight text-ink-muted";
+const veldBasis =
+  "rounded-xl border bg-white px-4 py-3.5 text-[17px] font-normal tracking-tight text-ink outline-none transition placeholder:text-ink-subtle focus:border-primary-600 focus:ring-4 focus:ring-primary-600/25";
+const foutCls = "text-sm text-error-text";
+const groepCls = "rounded-[18px] bg-white p-7 pb-8 shadow-[0_4px_16px_rgba(0,0,0,0.06)]";
+const legendCls = "mb-1 text-2xl font-semibold tracking-tight text-ink";
+const primaireKnop =
+  "self-start min-h-[44px] rounded-full bg-primary-600 px-[26px] py-3 text-[17px] text-white transition hover:bg-primary-700";
+
+const veldRand = (fout?: string) =>
+  `${veldBasis} ${fout ? "border-error" : "border-border"}`;
+
 // Geeft een datum die N werkdagen (ma–vr) na de startdatum ligt.
 function voegWerkdagenToe(start: Date, werkdagen: number): Date {
   const datum = new Date(start);
@@ -84,7 +95,6 @@ function Bestelformulier({
   const [adresStatus, setAdresStatus] = useState<AdresStatus>("leeg");
   const [ordernummer, setOrdernummer] = useState<string | null>(null);
 
-  // Vroegste leverdatum = 2 werkdagen vanaf vandaag (berekend bij het mounten).
   const minLeverdatum = useMemo(
     () => naarISODatum(voegWerkdagenToe(new Date(), 2)),
     []
@@ -106,8 +116,6 @@ function Bestelformulier({
 
     const timer = setTimeout(() => {
       setAdresStatus("laden");
-      // Alleen postcode + huisnummer bepalen straat en plaats; de toevoeging
-      // (huisletter/bis) verandert die niet en zou alleen valse misses geven.
       const query = `postcode:${schonePostcode} and huisnummer:${huisnummer.trim()}`;
       const url = `https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?fq=type:adres&rows=1&q=${encodeURIComponent(
         query
@@ -158,7 +166,6 @@ function Bestelformulier({
     setVelden((huidig) => ({ ...huidig, [name]: value }));
   };
 
-  // Formatteert de postcode bij verlaten van het veld naar "1234 AB".
   const formatteerPostcode = () => {
     const schoon = velden.postcode.replace(/\s/g, "").toUpperCase();
     if (POSTCODE_REGEX.test(schoon)) {
@@ -172,12 +179,10 @@ function Bestelformulier({
   const valideer = (): Partial<Record<keyof Velden, string>> => {
     const nieuweFouten: Partial<Record<keyof Velden, string>> = {};
 
-    if (!velden.bedrijfsnaam.trim()) {
+    if (!velden.bedrijfsnaam.trim())
       nieuweFouten.bedrijfsnaam = t("val.bedrijfsnaam");
-    }
-    if (!velden.contactpersoon.trim()) {
+    if (!velden.contactpersoon.trim())
       nieuweFouten.contactpersoon = t("val.contactpersoon");
-    }
     if (!velden.email.trim()) {
       nieuweFouten.email = t("val.email_verplicht");
     } else if (!EMAIL_REGEX.test(velden.email.trim())) {
@@ -188,15 +193,9 @@ function Bestelformulier({
     } else if (!postcodeGeldig) {
       nieuweFouten.postcode = t("val.postcode_ongeldig");
     }
-    if (!velden.huisnummer.trim()) {
-      nieuweFouten.huisnummer = t("val.huisnummer");
-    }
-    if (!velden.straat.trim()) {
-      nieuweFouten.straat = t("val.straat");
-    }
-    if (!velden.plaats.trim()) {
-      nieuweFouten.plaats = t("val.plaats");
-    }
+    if (!velden.huisnummer.trim()) nieuweFouten.huisnummer = t("val.huisnummer");
+    if (!velden.straat.trim()) nieuweFouten.straat = t("val.straat");
+    if (!velden.plaats.trim()) nieuweFouten.plaats = t("val.plaats");
     if (!velden.leverdatum) {
       nieuweFouten.leverdatum = t("val.leverdatum_verplicht");
     } else if (velden.leverdatum < minLeverdatum) {
@@ -210,122 +209,131 @@ function Bestelformulier({
     e.preventDefault();
     const resultaat = valideer();
     setFouten(resultaat);
-    if (Object.keys(resultaat).length > 0) {
-      return;
-    }
+    if (Object.keys(resultaat).length > 0) return;
 
     setOrdernummer(crypto.randomUUID());
-    onBestellingGeplaatst(); // maakt de winkelwagen leeg in App
+    onBestellingGeplaatst();
   };
 
   // Bevestigingsscherm na het plaatsen van de bestelling.
   if (ordernummer) {
     return (
-      <div className="bestelling">
-        <div className="bestelling__bevestiging">
-          <span className="bestelling__vinkje">✓</span>
-          <h2>{t("bevest.titel")}</h2>
-          <p
-            dangerouslySetInnerHTML={{
-              __html: t("bevest.tekst", {
-                email: `<strong>${velden.email}</strong>`,
-              }),
-            }}
-          />
-          <div className="bestelling__ordernummer">
-            <span>{t("bevest.ordernummer")}</span>
-            <code>{ordernummer}</code>
-          </div>
-          <button
-            type="button"
-            className="bestelling__knop-primair"
-            onClick={onTerug}
-          >
-            {t("bevest.verder")}
-          </button>
+      <div className="mx-auto my-14 max-w-[560px] rounded-[28px] bg-white p-12 text-center shadow-[0_4px_24px_rgba(0,0,0,0.08)]">
+        <span className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full bg-success text-[32px] font-semibold text-white">
+          ✓
+        </span>
+        <h2 className="mb-3 text-[32px] font-semibold tracking-tight text-ink">
+          {t("bevest.titel")}
+        </h2>
+        <p
+          className="mb-7 text-[17px] leading-relaxed tracking-tight text-ink-muted"
+          dangerouslySetInnerHTML={{
+            __html: t("bevest.tekst", {
+              email: `<strong>${velden.email}</strong>`,
+            }),
+          }}
+        />
+        <div className="mb-8 flex flex-col gap-1.5 rounded-[18px] bg-surface-muted p-5">
+          <span className="text-xs font-normal uppercase tracking-wider text-ink-muted">
+            {t("bevest.ordernummer")}
+          </span>
+          <code className="break-all text-[17px] font-medium text-ink">
+            {ordernummer}
+          </code>
         </div>
+        <button
+          type="button"
+          onClick={onTerug}
+          className="min-h-[44px] rounded-full bg-primary-600 px-[26px] py-3 text-[17px] text-white transition hover:bg-primary-700"
+        >
+          {t("bevest.verder")}
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="bestelling">
+    <div className="w-full">
       {toonTerug && (
-        <button type="button" className="bestelling__terug" onClick={onTerug}>
+        <button
+          type="button"
+          onClick={onTerug}
+          className="mb-6 text-[17px] tracking-tight text-[#0066cc] hover:underline"
+        >
           {t("best.terug")}
         </button>
       )}
 
-      <h1 className="bestelling__titel">{t("best.titel")}</h1>
+      <h1 className="mb-10 font-display text-[40px] font-semibold leading-[1.05] tracking-tight text-ink">
+        {t("best.titel")}
+      </h1>
 
       <div
-        className={
-          "bestelling__layout" +
-          (toonOverzicht ? "" : " bestelling__layout--smal")
-        }
+        className={`grid items-start gap-8 ${
+          toonOverzicht ? "lg:grid-cols-[1fr_340px]" : "grid-cols-1"
+        }`}
       >
-        <form className="bestelling__formulier" onSubmit={verstuur} noValidate>
-          <fieldset className="bestelling__groep">
-            <legend>{t("best.bedrijfsgegevens")}</legend>
+        <form className="flex flex-col gap-5" onSubmit={verstuur} noValidate>
+          <fieldset className={groepCls}>
+            <legend className={legendCls}>{t("best.bedrijfsgegevens")}</legend>
 
-            <label className="veld">
+            <label className={`${labelCls} mt-5`}>
               {t("veld.bedrijfsnaam")}
               <input
                 name="bedrijfsnaam"
                 value={velden.bedrijfsnaam}
                 onChange={wijzig}
-                className={fouten.bedrijfsnaam ? "veld--fout" : ""}
+                className={veldRand(fouten.bedrijfsnaam)}
               />
               {fouten.bedrijfsnaam && (
-                <span className="veld__fout">{fouten.bedrijfsnaam}</span>
+                <span className={foutCls}>{fouten.bedrijfsnaam}</span>
               )}
             </label>
 
-            <label className="veld">
+            <label className={`${labelCls} mt-5`}>
               {t("veld.contactpersoon")}
               <input
                 name="contactpersoon"
                 value={velden.contactpersoon}
                 onChange={wijzig}
-                className={fouten.contactpersoon ? "veld--fout" : ""}
+                className={veldRand(fouten.contactpersoon)}
               />
               {fouten.contactpersoon && (
-                <span className="veld__fout">{fouten.contactpersoon}</span>
+                <span className={foutCls}>{fouten.contactpersoon}</span>
               )}
             </label>
 
-            <div className="veld-rij">
-              <label className="veld">
+            <div className="mt-5 flex gap-4 max-[560px]:flex-col">
+              <label className={`${labelCls} flex-1`}>
                 {t("veld.email")}
                 <input
                   type="email"
                   name="email"
                   value={velden.email}
                   onChange={wijzig}
-                  className={fouten.email ? "veld--fout" : ""}
+                  className={veldRand(fouten.email)}
                 />
-                {fouten.email && (
-                  <span className="veld__fout">{fouten.email}</span>
-                )}
+                {fouten.email && <span className={foutCls}>{fouten.email}</span>}
               </label>
 
-              <label className="veld">
+              <label className={`${labelCls} flex-1`}>
                 {t("veld.telefoon")}
                 <input
                   type="tel"
                   name="telefoon"
                   value={velden.telefoon}
                   onChange={wijzig}
+                  className={veldRand()}
                 />
               </label>
             </div>
           </fieldset>
 
-          <fieldset className="bestelling__groep">
-            <legend>{t("best.leveradres")}</legend>
+          <fieldset className={groepCls}>
+            <legend className={legendCls}>{t("best.leveradres")}</legend>
 
-            <div className="veld-rij">
-              <label className="veld veld--smal">
+            <div className="mt-5 flex gap-4 max-[560px]:flex-wrap">
+              <label className={`${labelCls} w-[140px]`}>
                 {t("veld.postcode")}
                 <input
                   name="postcode"
@@ -333,83 +341,82 @@ function Bestelformulier({
                   value={velden.postcode}
                   onChange={wijzig}
                   onBlur={formatteerPostcode}
-                  className={fouten.postcode ? "veld--fout" : ""}
+                  className={veldRand(fouten.postcode)}
                 />
                 {fouten.postcode && (
-                  <span className="veld__fout">{fouten.postcode}</span>
+                  <span className={foutCls}>{fouten.postcode}</span>
                 )}
               </label>
 
-              <label className="veld veld--smal">
+              <label className={`${labelCls} w-[120px]`}>
                 {t("veld.huisnummer")}
                 <input
                   name="huisnummer"
                   value={velden.huisnummer}
                   onChange={wijzig}
-                  className={fouten.huisnummer ? "veld--fout" : ""}
+                  className={veldRand(fouten.huisnummer)}
                 />
                 {fouten.huisnummer && (
-                  <span className="veld__fout">{fouten.huisnummer}</span>
+                  <span className={foutCls}>{fouten.huisnummer}</span>
                 )}
               </label>
 
-              <label className="veld veld--smal">
+              <label className={`${labelCls} flex-1`}>
                 {t("veld.toevoeging")}
                 <input
                   name="toevoeging"
                   placeholder={t("ph.toevoeging")}
                   value={velden.toevoeging}
                   onChange={wijzig}
+                  className={veldRand()}
                 />
               </label>
             </div>
 
             {adresStatus === "laden" && (
-              <span className="adres-status">{t("adres.laden")}</span>
+              <span className="mt-3 block text-sm tracking-tight text-ink-muted">
+                {t("adres.laden")}
+              </span>
             )}
             {adresStatus === "gevonden" && (
-              <span className="adres-status adres-status--ok">
+              <span className="mt-3 block text-sm tracking-tight text-success-text">
                 {t("adres.gevonden")}
               </span>
             )}
             {adresStatus === "niet-gevonden" && (
-              <span className="adres-status adres-status--waarschuwing">
+              <span className="mt-3 block text-sm tracking-tight text-warning-text">
                 {t("adres.nietgevonden")}
               </span>
             )}
             {adresStatus === "fout" && (
-              <span className="adres-status adres-status--waarschuwing">
+              <span className="mt-3 block text-sm tracking-tight text-warning-text">
                 {t("adres.fout")}
               </span>
             )}
 
-            <label className="veld">
+            <label className={`${labelCls} mt-5`}>
               {t("veld.straat")}
               <input
                 name="straat"
                 value={velden.straat}
                 onChange={wijzig}
-                className={fouten.straat ? "veld--fout" : ""}
+                className={veldRand(fouten.straat)}
               />
-              {fouten.straat && (
-                <span className="veld__fout">{fouten.straat}</span>
-              )}
+              {fouten.straat && <span className={foutCls}>{fouten.straat}</span>}
             </label>
 
-            <label className="veld">
+            <label className={`${labelCls} mt-5`}>
               {t("veld.plaats")}
               <input
                 name="plaats"
                 value={velden.plaats}
                 onChange={wijzig}
-                className={fouten.plaats ? "veld--fout" : ""}
+                className={veldRand(fouten.plaats)}
               />
-              {fouten.plaats && (
-                <span className="veld__fout">{fouten.plaats}</span>
-              )}
+              {fouten.plaats && <span className={foutCls}>{fouten.plaats}</span>}
             </label>
 
-            <label className="veld">
+            <label className={`${labelCls} mt-5`}>
               {t("veld.leverdatum")}
               <input
                 type="date"
@@ -417,72 +424,78 @@ function Bestelformulier({
                 min={minLeverdatum}
                 value={velden.leverdatum}
                 onChange={wijzig}
-                className={fouten.leverdatum ? "veld--fout" : ""}
+                className={veldRand(fouten.leverdatum)}
               />
               {fouten.leverdatum && (
-                <span className="veld__fout">{fouten.leverdatum}</span>
+                <span className={foutCls}>{fouten.leverdatum}</span>
               )}
             </label>
           </fieldset>
 
-          <fieldset className="bestelling__groep">
-            <legend>{t("best.opmerkingen")}</legend>
-            <label className="veld">
+          <fieldset className={groepCls}>
+            <legend className={legendCls}>{t("best.opmerkingen")}</legend>
+            <label className={`${labelCls} mt-5`}>
               <textarea
                 name="opmerkingen"
                 rows={4}
                 value={velden.opmerkingen}
                 onChange={wijzig}
                 placeholder={t("ph.opmerkingen")}
+                className={veldRand()}
               />
             </label>
           </fieldset>
 
-          <button type="submit" className="bestelling__knop-primair">
+          <button type="submit" className={primaireKnop}>
             {t("best.plaatsen")}
           </button>
         </form>
 
         {toonOverzicht && (
-        <aside className="bestelling__overzicht">
-          <h2>{t("best.overzicht")}</h2>
-          {winkelwagen.length === 0 ? (
-            <p className="bestelling__leeg">{t("wagen.leeg")}</p>
-          ) : (
-            <>
-              <ul className="overzicht__lijst">
-                {winkelwagen.map(({ product, aantal }) => (
-                  <li key={product.id} className="overzicht__regel">
-                    <span className="overzicht__naam">
-                      {tekst(product.naam)}
-                      <span className="overzicht__aantal">
-                        {aantal} × {formatEuro(product.prijs)}
+          <aside className="sticky top-20 rounded-[18px] bg-white p-7 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+            <h2 className="mb-5 text-2xl font-semibold tracking-tight text-ink">
+              {t("best.overzicht")}
+            </h2>
+            {winkelwagen.length === 0 ? (
+              <p className="text-[15px] text-ink-muted">{t("wagen.leeg")}</p>
+            ) : (
+              <>
+                <ul className="mb-5 list-none p-0">
+                  {winkelwagen.map(({ product, aantal }) => (
+                    <li
+                      key={product.id}
+                      className="flex justify-between gap-3 border-b border-border py-3.5"
+                    >
+                      <span className="flex flex-col gap-0.5 text-[15px] font-medium tracking-tight text-ink">
+                        {tekst(product.naam)}
+                        <span className="text-[13px] font-normal text-ink-muted">
+                          {aantal} × {formatEuro(product.prijs)}
+                        </span>
                       </span>
-                    </span>
-                    <span className="overzicht__bedrag">
-                      {formatEuro(product.prijs * aantal)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                      <span className="whitespace-nowrap text-[15px] font-medium text-ink">
+                        {formatEuro(product.prijs * aantal)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
 
-              <div className="overzicht__totalen">
-                <div className="totaal-regel">
-                  <span>{t("totaal.subtotaal")}</span>
-                  <span>{formatEuro(totaalExclBtw)}</span>
+                <div className="pt-4">
+                  <div className="mb-2 flex justify-between text-[15px] tracking-tight text-ink-muted">
+                    <span>{t("totaal.subtotaal")}</span>
+                    <span>{formatEuro(totaalExclBtw)}</span>
+                  </div>
+                  <div className="mb-2 flex justify-between text-[15px] tracking-tight text-ink-muted">
+                    <span>{t("totaal.btw")}</span>
+                    <span>{formatEuro(btwBedrag)}</span>
+                  </div>
+                  <div className="mt-3 flex justify-between border-t border-border pt-4 text-[21px] font-semibold text-ink">
+                    <span>{t("totaal.totaal")}</span>
+                    <span>{formatEuro(totaalInclBtw)}</span>
+                  </div>
                 </div>
-                <div className="totaal-regel">
-                  <span>{t("totaal.btw")}</span>
-                  <span>{formatEuro(btwBedrag)}</span>
-                </div>
-                <div className="totaal-regel totaal-regel--eind">
-                  <span>{t("totaal.totaal")}</span>
-                  <span>{formatEuro(totaalInclBtw)}</span>
-                </div>
-              </div>
-            </>
-          )}
-        </aside>
+              </>
+            )}
+          </aside>
         )}
       </div>
     </div>
