@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { producten, Product } from "../data/producten";
+import { Product } from "../data/producten";
 import { useTaal } from "../i18n/LanguageContext";
+import { useProducten } from "../hooks/useProducten";
 import { categorieTint, voorraadStatus } from "../components/ProductCard";
 
 interface ProductDetailPaginaProps {
@@ -13,15 +14,41 @@ const aantalKnop =
 
 function ProductDetailPagina({ onVoegToe }: ProductDetailPaginaProps) {
   const { t, tekst, formatEuro, categorie, eenheid } = useTaal();
+  const { producten, laden, fout } = useProducten();
   const { id } = useParams();
   const product = producten.find((p) => p.id === Number(id));
 
-  const [aantal, setAantal] = useState(product ? product.minimumAfname : 1);
+  const [aantal, setAantal] = useState(1);
 
   // Korte bevestiging na het toevoegen (zelfde effect als op de productkaart).
   const [toegevoegd, setToegevoegd] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // Zet het startaantal op de minimumafname zodra het product geladen is.
+  useEffect(() => {
+    if (product) setAantal(product.minimumAfname);
+  }, [product]);
+
+  if (laden) {
+    return (
+      <section className="mx-auto max-w-[1280px] px-6 pt-10 pb-16">
+        <p className="py-16 text-center text-[17px] tracking-tight text-ink-muted">
+          {t("status.laden")}
+        </p>
+      </section>
+    );
+  }
+
+  if (fout) {
+    return (
+      <section className="mx-auto max-w-[1280px] px-6 pt-10 pb-16">
+        <p className="py-16 text-center text-[17px] tracking-tight text-error-text">
+          {t("status.fout")}
+        </p>
+      </section>
+    );
+  }
 
   if (!product) {
     return (

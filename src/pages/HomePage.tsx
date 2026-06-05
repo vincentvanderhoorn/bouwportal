@@ -1,7 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { producten, Product, Categorie } from "../data/producten";
+import { Product, Categorie } from "../data/producten";
 import { useTaal } from "../i18n/LanguageContext";
+import { useProducten } from "../hooks/useProducten";
 import ProductCard, { categorieTint } from "../components/ProductCard";
 
 interface HomePageProps {
@@ -16,18 +17,24 @@ const categorieKaarten: { categorie: Categorie; icoon: string }[] = [
   { categorie: "Gereedschap", icoon: "🛠️" },
 ];
 
-// Goedkoopste product per categorie (5), aangevuld tot 6.
-function uitgelichteProducten(): Product[] {
-  const goedkoopstePerCategorie = categorieKaarten.map(({ categorie }) =>
-    producten
-      .filter((p) => p.categorie === categorie)
-      .reduce((min, p) => (p.prijs < min.prijs ? p : min))
-  );
+// Goedkoopste product per categorie (max 5), aangevuld tot 6.
+function uitgelichteProducten(producten: Product[]): Product[] {
+  if (producten.length === 0) return [];
+  const goedkoopstePerCategorie = categorieKaarten
+    .map(({ categorie }) => {
+      const inCategorie = producten.filter((p) => p.categorie === categorie);
+      return inCategorie.length
+        ? inCategorie.reduce((min, p) => (p.prijs < min.prijs ? p : min))
+        : null;
+    })
+    .filter((p): p is Product => p !== null);
+
   const gekozen = new Set(goedkoopstePerCategorie.map((p) => p.id));
-  const extra = producten
-    .filter((p) => !gekozen.has(p.id))
-    .reduce((min, p) => (p.prijs < min.prijs ? p : min));
-  return [...goedkoopstePerCategorie, extra];
+  const rest = producten.filter((p) => !gekozen.has(p.id));
+  const extra = rest.length
+    ? [rest.reduce((min, p) => (p.prijs < min.prijs ? p : min))]
+    : [];
+  return [...goedkoopstePerCategorie, ...extra].slice(0, 6);
 }
 
 const PijlIcoon = (
@@ -88,7 +95,8 @@ function UspItem({ sleutel, label }: { sleutel: string; label: string }) {
 
 function HomePage({ onVoegToe }: HomePageProps) {
   const { t, categorie } = useTaal();
-  const uitgelicht = uitgelichteProducten();
+  const { producten } = useProducten();
+  const uitgelicht = uitgelichteProducten(producten);
 
   return (
     <>

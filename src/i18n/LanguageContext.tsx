@@ -20,6 +20,7 @@ interface TaalContextWaarde {
   t: (key: string, params?: Record<string, string | number>) => string;
   tekst: (veld: Vertaald) => string;
   formatEuro: (bedrag: number) => string;
+  formatDatum: (iso: string) => string;
   categorie: (c: Categorie) => string;
   eenheid: (e: string) => string;
 }
@@ -71,6 +72,14 @@ export function TaalProvider({ children }: { children: React.ReactNode }) {
 
   const tekst = useCallback((veld: Vertaald) => veld[taal], [taal]);
 
+  const formatDatum = useCallback(
+    (iso: string) =>
+      new Intl.DateTimeFormat(LOCALES[taal], { dateStyle: "long" }).format(
+        new Date(iso)
+      ),
+    [taal]
+  );
+
   const categorie = useCallback(
     (c: Categorie) => categorieLabels[taal][c],
     [taal]
@@ -83,7 +92,7 @@ export function TaalProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <TaalContext.Provider
-      value={{ taal, setTaal, t, tekst, formatEuro, categorie, eenheid }}
+      value={{ taal, setTaal, t, tekst, formatEuro, formatDatum, categorie, eenheid }}
     >
       {children}
     </TaalContext.Provider>

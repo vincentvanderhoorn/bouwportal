@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { producten, Categorie, Product } from "../data/producten";
+import { Categorie, Product } from "../data/producten";
 import { useTaal } from "../i18n/LanguageContext";
+import { useProducten } from "../hooks/useProducten";
 import ProductCard from "./ProductCard";
 
 type CategorieFilter = "Alle" | Categorie;
@@ -22,6 +23,7 @@ interface ProductLijstProps {
 
 function ProductLijst({ onVoegToe }: ProductLijstProps) {
   const { t, tekst, categorie } = useTaal();
+  const { producten, laden, fout } = useProducten();
   const [zoekterm, setZoekterm] = useState("");
   const [sortering, setSortering] = useState<Sortering>("geen");
 
@@ -66,7 +68,7 @@ function ProductLijst({ onVoegToe }: ProductLijstProps) {
     }
 
     return resultaat;
-  }, [zoekterm, actieveCategorie, sortering, tekst]);
+  }, [producten, zoekterm, actieveCategorie, sortering, tekst]);
 
   return (
     <div>
@@ -110,26 +112,38 @@ function ProductLijst({ onVoegToe }: ProductLijstProps) {
         </select>
       </div>
 
-      <p className="my-5 text-sm tracking-tight text-ink-muted">
-        {gefilterd.length === 1
-          ? t("lijst.gevonden_een")
-          : t("lijst.gevonden_meer", { n: gefilterd.length })}
-      </p>
-
-      {gefilterd.length > 0 ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-7">
-          {gefilterd.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onVoegToe={onVoegToe}
-            />
-          ))}
-        </div>
-      ) : (
-        <p className="py-16 text-center text-[17px] tracking-tight text-ink-muted">
-          {t("lijst.leeg")}
+      {fout ? (
+        <p className="py-16 text-center text-[17px] tracking-tight text-error-text">
+          {t("status.fout")}
         </p>
+      ) : laden ? (
+        <p className="py-16 text-center text-[17px] tracking-tight text-ink-muted">
+          {t("status.laden")}
+        </p>
+      ) : (
+        <>
+          <p className="my-5 text-sm tracking-tight text-ink-muted">
+            {gefilterd.length === 1
+              ? t("lijst.gevonden_een")
+              : t("lijst.gevonden_meer", { n: gefilterd.length })}
+          </p>
+
+          {gefilterd.length > 0 ? (
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-7">
+              {gefilterd.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onVoegToe={onVoegToe}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="py-16 text-center text-[17px] tracking-tight text-ink-muted">
+              {t("lijst.leeg")}
+            </p>
+          )}
+        </>
       )}
     </div>
   );

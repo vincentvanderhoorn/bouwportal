@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { WinkelwagenItem } from "../types";
 import { useTaal } from "../i18n/LanguageContext";
+import { plaatsBestelling } from "../data/bestellingenApi";
 
 const BTW_TARIEF = 0.21;
 
@@ -13,7 +14,7 @@ type AdresStatus = "leeg" | "laden" | "gevonden" | "niet-gevonden" | "fout";
 interface BestelformulierProps {
   winkelwagen: WinkelwagenItem[];
   onTerug: () => void;
-  onBestellingGeplaatst: () => void;
+  onGeplaatst: (ordernummer: string, email: string) => void;
   toonOverzicht?: boolean;
   toonTerug?: boolean;
 }
@@ -82,7 +83,7 @@ function naarISODatum(datum: Date): string {
 function Bestelformulier({
   winkelwagen,
   onTerug,
-  onBestellingGeplaatst,
+  onGeplaatst,
   toonOverzicht = true,
   toonTerug = true,
 }: BestelformulierProps) {
@@ -93,7 +94,8 @@ function Bestelformulier({
     {}
   );
   const [adresStatus, setAdresStatus] = useState<AdresStatus>("leeg");
-  const [ordernummer, setOrdernummer] = useState<string | null>(null);
+  const [bezig, setBezig] = useState(false);
+  const [verzendFout, setVerzendFout] = useState(false);
 
   const minLeverdatum = useMemo(
     () => naarISODatum(voegWerkdagenToe(new Date(), 2)),
@@ -205,52 +207,39 @@ function Bestelformulier({
     return nieuweFouten;
   };
 
-  const verstuur = (e: React.FormEvent) => {
+  const verstuur = async (e: React.FormEvent) => {
     e.preventDefault();
     const resultaat = valideer();
     setFouten(resultaat);
     if (Object.keys(resultaat).length > 0) return;
 
-    setOrdernummer(crypto.randomUUID());
-    onBestellingGeplaatst();
+    setBezig(true);
+    setVerzendFout(false);
+    try {
+      const nummer = await plaatsBestelling({
+        bedrijfsnaam: velden.bedrijfsnaam,
+        contactpersoon: velden.contactpersoon,
+        email: velden.email,
+        telefoon: velden.telefoon,
+        straat: velden.straat,
+        huisnummer: velden.huisnummer,
+        toevoeging: velden.toevoeging,
+        postcode: velden.postcode,
+        plaats: velden.plaats,
+        leverdatum: velden.leverdatum,
+        opmerkingen: velden.opmerkingen,
+        subtotaal: totaalExclBtw,
+        btwBedrag,
+        totaal: totaalInclBtw,
+        items: winkelwagen,
+      });
+      onGeplaatst(nummer, velden.email.trim());
+    } catch {
+      setVerzendFout(true);
+    } finally {
+      setBezig(false);
+    }
   };
-
-  // Bevestigingsscherm na het plaatsen van de bestelling.
-  if (ordernummer) {
-    return (
-      <div className="mx-auto my-14 max-w-[560px] rounded-[28px] bg-white p-12 text-center shadow-[0_4px_24px_rgba(0,0,0,0.08)]">
-        <span className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full bg-success text-[32px] font-semibold text-white">
-          ✓
-        </span>
-        <h2 className="mb-3 text-[32px] font-semibold tracking-tight text-ink">
-          {t("bevest.titel")}
-        </h2>
-        <p
-          className="mb-7 text-[17px] leading-relaxed tracking-tight text-ink-muted"
-          dangerouslySetInnerHTML={{
-            __html: t("bevest.tekst", {
-              email: `<strong>${velden.email}</strong>`,
-            }),
-          }}
-        />
-        <div className="mb-8 flex flex-col gap-1.5 rounded-[18px] bg-surface-muted p-5">
-          <span className="text-xs font-normal uppercase tracking-wider text-ink-muted">
-            {t("bevest.ordernummer")}
-          </span>
-          <code className="break-all text-[17px] font-medium text-ink">
-            {ordernummer}
-          </code>
-        </div>
-        <button
-          type="button"
-          onClick={onTerug}
-          className="min-h-[44px] rounded-full bg-primary-600 px-[26px] py-3 text-[17px] text-white transition hover:bg-primary-700"
-        >
-          {t("bevest.verder")}
-        </button>
-      </div>
-    );
-  }
 
   return (
     <div className="w-full">
@@ -446,8 +435,16 @@ function Bestelformulier({
             </label>
           </fieldset>
 
-          <button type="submit" className={primaireKnop}>
-            {t("best.plaatsen")}
+          {verzendFout && (
+            <p className="text-sm text-error-text">{t("best.fout")}</p>
+          )}
+
+          <button
+            type="submit"
+            disabled={bezig}
+            className={`${primaireKnop} disabled:cursor-not-allowed disabled:opacity-60`}
+          >
+            {bezig ? t("best.bezig") : t("best.plaatsen")}
           </button>
         </form>
 
