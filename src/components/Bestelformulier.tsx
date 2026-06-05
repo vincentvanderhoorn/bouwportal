@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { WinkelwagenItem } from "../types";
 import { useTaal } from "../i18n/LanguageContext";
 import { plaatsBestelling } from "../data/bestellingenApi";
+import DateField from "./DateField";
 
 const BTW_TARIEF = 0.21;
 
@@ -80,6 +81,13 @@ function naarISODatum(datum: Date): string {
   return `${jaar}-${maand}-${dag}`;
 }
 
+// Parseert "YYYY-MM-DD" als lokale datum (voorkomt tijdzone-verschuiving).
+function isoNaarDatum(iso: string): Date | undefined {
+  if (!iso) return undefined;
+  const [jaar, maand, dag] = iso.split("-").map(Number);
+  return new Date(jaar, maand - 1, dag);
+}
+
 function Bestelformulier({
   winkelwagen,
   onTerug,
@@ -97,9 +105,10 @@ function Bestelformulier({
   const [bezig, setBezig] = useState(false);
   const [verzendFout, setVerzendFout] = useState(false);
 
+  const minLeverdatumDatum = useMemo(() => voegWerkdagenToe(new Date(), 2), []);
   const minLeverdatum = useMemo(
-    () => naarISODatum(voegWerkdagenToe(new Date(), 2)),
-    []
+    () => naarISODatum(minLeverdatumDatum),
+    [minLeverdatumDatum]
   );
 
   const { postcode, huisnummer } = velden;
@@ -405,20 +414,25 @@ function Bestelformulier({
               {fouten.plaats && <span className={foutCls}>{fouten.plaats}</span>}
             </label>
 
-            <label className={`${labelCls} mt-5`}>
-              {t("veld.leverdatum")}
-              <input
-                type="date"
-                name="leverdatum"
-                min={minLeverdatum}
-                value={velden.leverdatum}
-                onChange={wijzig}
-                className={veldRand(fouten.leverdatum)}
+            <div className="mt-5">
+              <DateField
+                label={t("veld.leverdatum")}
+                value={isoNaarDatum(velden.leverdatum)}
+                onChange={(d) =>
+                  setVelden((huidig) => ({
+                    ...huidig,
+                    leverdatum: d ? naarISODatum(d) : "",
+                  }))
+                }
+                disabled={{ before: minLeverdatumDatum }}
+                fout={Boolean(fouten.leverdatum)}
               />
               {fouten.leverdatum && (
-                <span className={foutCls}>{fouten.leverdatum}</span>
+                <span className={`${foutCls} mt-2 block`}>
+                  {fouten.leverdatum}
+                </span>
               )}
-            </label>
+            </div>
           </fieldset>
 
           <fieldset className={groepCls}>
