@@ -105,6 +105,7 @@ export interface Bestelling {
   besteldatum: string;
   bedrijfsnaam: string;
   contactpersoon: string;
+  email: string;
   plaats: string;
   subtotaal: number;
   btwBedrag: number;
@@ -120,6 +121,7 @@ function mapBestelling(rij: any): Bestelling {
     besteldatum: rij.besteldatum,
     bedrijfsnaam: rij.bedrijfsnaam,
     contactpersoon: rij.contactpersoon,
+    email: rij.email,
     plaats: rij.plaats,
     subtotaal: Number(rij.subtotaal),
     btwBedrag: Number(rij.btw_bedrag),
@@ -152,4 +154,19 @@ export async function haalBestellingen(): Promise<Bestelling[]> {
   }
 
   return (data as any[]).map(mapBestelling);
+}
+
+/** Werkt de status van een bestelling bij (alleen toegestaan voor admins via RLS). */
+export async function updateBestellingStatus(
+  id: string,
+  status: string
+): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase
+    .from("bestellingen")
+    .update({ status })
+    .eq("id", id);
+  if (error) {
+    throw new Error(error.message);
+  }
 }

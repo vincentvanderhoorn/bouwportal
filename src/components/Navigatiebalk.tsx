@@ -76,7 +76,7 @@ const SluitIcoon = (
 
 function Navigatiebalk({ aantalArtikelen }: NavigatiebalkProps) {
   const { t } = useTaal();
-  const { ingelogd, uitloggen } = useAuth();
+  const { ingelogd, isAdmin, uitloggen } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const sluit = () => setMenuOpen(false);
@@ -107,6 +107,11 @@ function Navigatiebalk({ aantalArtikelen }: NavigatiebalkProps) {
           <NavLink to="/bestellingen" className={navLinkClass}>
             {t("nav.bestellingen")}
           </NavLink>
+          {isAdmin && (
+            <NavLink to="/admin" className={navLinkClass}>
+              {t("nav.admin")}
+            </NavLink>
+          )}
         </nav>
 
         {/* Rechts: zoeken, winkelwagen, taal, hamburger */}
@@ -175,6 +180,11 @@ function Navigatiebalk({ aantalArtikelen }: NavigatiebalkProps) {
             <NavLink to="/bestellingen" onClick={sluit} className={navLinkClass}>
               {t("nav.bestellingen")}
             </NavLink>
+            {isAdmin && (
+              <NavLink to="/admin" onClick={sluit} className={navLinkClass}>
+                {t("nav.admin")}
+              </NavLink>
+            )}
             {ingelogd ? (
               <button
                 type="button"

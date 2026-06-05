@@ -10,6 +10,7 @@ import ProductDetailPagina from "./pages/ProductDetailPagina";
 import WinkelwagenPagina from "./pages/WinkelwagenPagina";
 import BestellingenPagina from "./pages/BestellingenPagina";
 import InloggenPagina from "./pages/InloggenPagina";
+import AdminPagina from "./pages/AdminPagina";
 
 function App() {
   // De winkelwagen-state leeft op root-niveau en wordt als props doorgegeven.
@@ -86,6 +87,7 @@ function App() {
         />
         <Route path="/bestellingen" element={<BestellingenPagina />} />
         <Route path="/inloggen" element={<InloggenPagina />} />
+        <Route path="/admin" element={<AdminPagina />} />
         <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -154,6 +154,10 @@ export const vertalingen: Record<Taal, Record<string, string>> = {
     "auth.bevestig_email": "Account aangemaakt — bevestig je e-mail en log daarna in.",
     "auth.login_orders": "Log in om je bestellingen te bekijken.",
     "auth.login_bestellen": "Log in om je bestelling te plaatsen.",
+    "nav.admin": "Beheer",
+    "admin.titel": "Bestellingen beheren",
+    "admin.geen_toegang": "Je hebt geen toegang tot deze pagina.",
+    "admin.geen_orders": "Er zijn nog geen bestellingen.",
   },
   en: {
     "header.subtitel": "{n} building materials · prices excluding VAT",
@@ -275,6 +279,10 @@ export const vertalingen: Record<Taal, Record<string, string>> = {
     "auth.bevestig_email": "Account created — confirm your email, then log in.",
     "auth.login_orders": "Log in to view your orders.",
     "auth.login_bestellen": "Log in to place your order.",
+    "nav.admin": "Admin",
+    "admin.titel": "Manage orders",
+    "admin.geen_toegang": "You do not have access to this page.",
+    "admin.geen_orders": "There are no orders yet.",
   },
   it: {
     "header.subtitel": "{n} materiali da costruzione · prezzi IVA esclusa",
@@ -396,6 +404,10 @@ export const vertalingen: Record<Taal, Record<string, string>> = {
     "auth.bevestig_email": "Account creato — conferma la tua e-mail, poi accedi.",
     "auth.login_orders": "Accedi per vedere i tuoi ordini.",
     "auth.login_bestellen": "Accedi per inviare il tuo ordine.",
+    "nav.admin": "Admin",
+    "admin.titel": "Gestione ordini",
+    "admin.geen_toegang": "Non hai accesso a questa pagina.",
+    "admin.geen_orders": "Non ci sono ancora ordini.",
   },
   de: {
     "header.subtitel": "{n} Baumaterialien · Preise exkl. MwSt.",
@@ -517,5 +529,9 @@ export const vertalingen: Record<Taal, Record<string, string>> = {
     "auth.bevestig_email": "Konto erstellt — bestätige deine E-Mail und melde dich an.",
     "auth.login_orders": "Melde dich an, um deine Bestellungen zu sehen.",
     "auth.login_bestellen": "Melde dich an, um deine Bestellung aufzugeben.",
+    "nav.admin": "Verwaltung",
+    "admin.titel": "Bestellungen verwalten",
+    "admin.geen_toegang": "Du hast keinen Zugriff auf diese Seite.",
+    "admin.geen_orders": "Es gibt noch keine Bestellungen.",
   },
 };

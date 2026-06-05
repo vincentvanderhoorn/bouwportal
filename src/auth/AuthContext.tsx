@@ -10,6 +10,7 @@ import { supabase } from "../supabaseClient";
 interface AuthWaarde {
   gebruiker: User | null;
   ingelogd: boolean;
+  isAdmin: boolean;
   laden: boolean;
   inloggen: (email: string, wachtwoord: string) => Promise<void>;
   registreren: (
@@ -23,6 +24,7 @@ const AuthContext = createContext<AuthWaarde | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [sessie, setSessie] = useState<Session | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [laden, setLaden] = useState(true);
 
   useEffect(() => {
@@ -31,13 +33,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    const controleerAdmin = async (userId?: string) => {
+      if (!supabase || !userId) {
+        setIsAdmin(false);
+        return;
+      }
+      const { data } = await supabase
+        .from("admins")
+        .select("user_id")
+        .eq("user_id", userId)
+        .maybeSingle();
+      setIsAdmin(Boolean(data));
+    };
+
     supabase.auth.getSession().then(({ data }) => {
       setSessie(data.session);
+      controleerAdmin(data.session?.user.id);
       setLaden(false);
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, sessie) => {
       setSessie(sessie);
+      controleerAdmin(sessie?.user.id);
     });
 
     return () => sub.subscription.unsubscribe();
@@ -73,6 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         gebruiker: sessie?.user ?? null,
         ingelogd: Boolean(sessie?.user),
+        isAdmin,
         laden,
         inloggen,
         registreren,
