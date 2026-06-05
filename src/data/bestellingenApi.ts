@@ -38,9 +38,18 @@ export async function plaatsBestelling(invoer: BestelInvoer): Promise<string> {
     return ordernummer; // fallback zonder database
   }
 
+  // Koppel de bestelling aan de ingelogde gebruiker (vereist door RLS).
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    throw new Error("Niet ingelogd");
+  }
+
   const { error: bestellingFout } = await supabase.from("bestellingen").insert({
     id: bestellingId,
     ordernummer,
+    user_id: user.id,
     bedrijfsnaam: invoer.bedrijfsnaam.trim(),
     contactpersoon: invoer.contactpersoon.trim(),
     email: invoer.email.trim(),

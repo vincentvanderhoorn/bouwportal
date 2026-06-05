@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import App from './App';
 import { TaalProvider } from './i18n/LanguageContext';
+import { AuthProvider } from './auth/AuthContext';
 import reportWebVitals from './reportWebVitals';
 
 const root = ReactDOM.createRoot(
@@ -13,7 +14,9 @@ root.render(
   <React.StrictMode>
     <BrowserRouter>
       <TaalProvider>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </TaalProvider>
     </BrowserRouter>
   </React.StrictMode>

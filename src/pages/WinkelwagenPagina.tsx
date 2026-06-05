@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { WinkelwagenItem } from "../types";
 import { useTaal } from "../i18n/LanguageContext";
+import { useAuth } from "../auth/AuthContext";
 import WinkelwagenPanel from "../components/WinkelwagenPanel";
 import Bestelformulier from "../components/Bestelformulier";
 
@@ -24,6 +25,7 @@ function WinkelwagenPagina({
   onBestellingGeplaatst,
 }: WinkelwagenPaginaProps) {
   const { t } = useTaal();
+  const { ingelogd } = useAuth();
   const navigate = useNavigate();
   const [geplaatst, setGeplaatst] = useState<GeplaatsteBestelling | null>(null);
 
@@ -96,13 +98,27 @@ function WinkelwagenPagina({
             onVerwijder={onVerwijder}
             onUpdateAantal={onUpdateAantal}
           />
-          <Bestelformulier
-            winkelwagen={winkelwagen}
-            onTerug={() => navigate("/producten")}
-            onGeplaatst={handleGeplaatst}
-            toonOverzicht={false}
-            toonTerug={false}
-          />
+          {ingelogd ? (
+            <Bestelformulier
+              winkelwagen={winkelwagen}
+              onTerug={() => navigate("/producten")}
+              onGeplaatst={handleGeplaatst}
+              toonOverzicht={false}
+              toonTerug={false}
+            />
+          ) : (
+            <div className="rounded-[18px] bg-surface p-8 text-center shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+              <p className="mb-4 text-[17px] tracking-tight text-ink">
+                {t("auth.login_bestellen")}
+              </p>
+              <Link
+                to="/inloggen"
+                className="inline-block min-h-[44px] rounded-full bg-primary-600 px-[26px] py-3 text-[17px] text-white no-underline transition hover:bg-primary-700"
+              >
+                {t("auth.inloggen")}
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </section>

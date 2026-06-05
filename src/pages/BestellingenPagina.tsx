@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useTaal } from "../i18n/LanguageContext";
+import { useAuth } from "../auth/AuthContext";
 import { useBestellingen } from "../hooks/useBestellingen";
 
 const statusStijl: Record<string, string> = {
@@ -16,9 +17,31 @@ const titel =
 
 function BestellingenPagina() {
   const { t, tekst, formatEuro, formatDatum } = useTaal();
+  const { ingelogd, laden: authLaden } = useAuth();
   const { bestellingen, laden, fout } = useBestellingen();
 
-  if (laden) {
+  // Niet ingelogd? Vraag om in te loggen (orderhistorie is per gebruiker).
+  if (!authLaden && !ingelogd) {
+    return (
+      <section className={sectie}>
+        <h1 className={titel}>{t("bestellingen.titel")}</h1>
+        <div className="flex flex-col items-center gap-2.5 py-16 text-center">
+          <span className="text-5xl">🔒</span>
+          <h2 className="text-[22px] font-semibold tracking-tight text-ink">
+            {t("auth.login_orders")}
+          </h2>
+          <Link
+            to="/inloggen"
+            className="mt-1 inline-block min-h-[44px] rounded-full bg-primary-600 px-[26px] py-3 text-[17px] text-white no-underline transition hover:bg-primary-700"
+          >
+            {t("auth.inloggen")}
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  if (laden || authLaden) {
     return (
       <section className={sectie}>
         <h1 className={titel}>{t("bestellingen.titel")}</h1>

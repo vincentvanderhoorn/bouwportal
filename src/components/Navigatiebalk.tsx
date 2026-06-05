@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useTaal } from "../i18n/LanguageContext";
+import { useAuth } from "../auth/AuthContext";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 interface NavigatiebalkProps {
@@ -75,8 +76,16 @@ const SluitIcoon = (
 
 function Navigatiebalk({ aantalArtikelen }: NavigatiebalkProps) {
   const { t } = useTaal();
+  const { ingelogd, uitloggen } = useAuth();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const sluit = () => setMenuOpen(false);
+
+  const handleUitloggen = async () => {
+    sluit();
+    await uitloggen();
+    navigate("/");
+  };
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface">
@@ -123,6 +132,23 @@ function Navigatiebalk({ aantalArtikelen }: NavigatiebalkProps) {
             )}
           </NavLink>
 
+          {ingelogd ? (
+            <button
+              type="button"
+              onClick={handleUitloggen}
+              className="ml-1.5 hidden rounded-full border border-border px-4 py-2 text-[15px] font-medium tracking-tight text-ink transition hover:border-border-strong md:block"
+            >
+              {t("nav.uitloggen")}
+            </button>
+          ) : (
+            <NavLink
+              to="/inloggen"
+              className="ml-1.5 hidden rounded-full border border-border px-4 py-2 text-[15px] font-medium tracking-tight text-ink no-underline transition hover:border-border-strong md:block"
+            >
+              {t("nav.inloggen")}
+            </NavLink>
+          )}
+
           <div className="ml-1.5 hidden md:block">
             <LanguageSwitcher />
           </div>
@@ -149,6 +175,23 @@ function Navigatiebalk({ aantalArtikelen }: NavigatiebalkProps) {
             <NavLink to="/bestellingen" onClick={sluit} className={navLinkClass}>
               {t("nav.bestellingen")}
             </NavLink>
+            {ingelogd ? (
+              <button
+                type="button"
+                onClick={handleUitloggen}
+                className="rounded-md px-3 py-2 text-left text-[15px] font-medium tracking-tight text-ink transition hover:text-primary-600"
+              >
+                {t("nav.uitloggen")}
+              </button>
+            ) : (
+              <NavLink
+                to="/inloggen"
+                onClick={sluit}
+                className={navLinkClass}
+              >
+                {t("nav.inloggen")}
+              </NavLink>
+            )}
             <div className="pt-2">
               <LanguageSwitcher />
             </div>
