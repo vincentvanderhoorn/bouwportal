@@ -92,33 +92,37 @@ function WinkelwagenPagina({
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-[360px_1fr] items-start gap-8 max-[860px]:grid-cols-1">
-          <WinkelwagenPanel
-            winkelwagen={winkelwagen}
-            onVerwijder={onVerwijder}
-            onUpdateAantal={onUpdateAantal}
-          />
-          {ingelogd ? (
-            <Bestelformulier
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+          <div className="w-full lg:w-[360px] lg:shrink-0">
+            <WinkelwagenPanel
               winkelwagen={winkelwagen}
-              onTerug={() => navigate("/producten")}
-              onGeplaatst={handleGeplaatst}
-              toonOverzicht={false}
-              toonTerug={false}
+              onVerwijder={onVerwijder}
+              onUpdateAantal={onUpdateAantal}
             />
-          ) : (
-            <div className="rounded-[18px] bg-surface p-8 text-center shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
-              <p className="mb-4 text-[17px] tracking-tight text-ink">
-                {t("auth.login_bestellen")}
-              </p>
-              <Link
-                to="/inloggen"
-                className="inline-block min-h-[44px] rounded-full bg-primary-600 px-[26px] py-3 text-[17px] text-white no-underline transition hover:bg-primary-700"
-              >
-                {t("auth.inloggen")}
-              </Link>
-            </div>
-          )}
+          </div>
+          <div className="w-full lg:flex-1">
+            {ingelogd ? (
+              <Bestelformulier
+                winkelwagen={winkelwagen}
+                onTerug={() => navigate("/producten")}
+                onGeplaatst={handleGeplaatst}
+                toonOverzicht={false}
+                toonTerug={false}
+              />
+            ) : (
+              <div className="rounded-[18px] bg-surface p-8 text-center shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+                <p className="mb-4 text-[17px] tracking-tight text-ink">
+                  {t("auth.login_bestellen")}
+                </p>
+                <Link
+                  to="/inloggen"
+                  className="inline-block min-h-[44px] rounded-full bg-primary-600 px-[26px] py-3 text-[17px] text-white no-underline transition hover:bg-primary-700"
+                >
+                  {t("auth.inloggen")}
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </section>

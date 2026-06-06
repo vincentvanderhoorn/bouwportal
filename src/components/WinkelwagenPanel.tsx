@@ -30,7 +30,7 @@ function WinkelwagenPanel({
   const totaalInclBtw = totaalExclBtw + btwBedrag;
 
   return (
-    <div className="sticky top-20 rounded-[18px] bg-white p-7 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+    <div className="lg:sticky lg:top-20 rounded-[18px] bg-white p-7 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
       <h2 className="mb-5 text-2xl font-semibold tracking-tight text-ink">
         {t("wagen.titel")}
       </h2>
